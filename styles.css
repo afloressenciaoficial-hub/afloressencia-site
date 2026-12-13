@@ -153,3 +153,22 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
 .sobre-photo{margin:0}.sobre-photo img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:36px;box-shadow:var(--shadow)}
 .footer-brand{font-family:"Cormorant Garamond",serif;font-weight:600}
 @media (max-width:860px){.sobre{grid-template-columns:1fr}.slide img{aspect-ratio:3/4}}
+
+/* Hero centrado, frase em destaque (feedback 2026-12-13) */
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center}
+.hero-logo{margin-left:auto;margin-right:auto}
+.hero-tagline{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:500;
+  font-size:clamp(2.4rem,6.5vw,4rem);line-height:1.1;color:var(--ink);margin:1.2rem auto 0;text-align:center}
+.hero-sub,.hero-place{text-align:center;margin-left:auto;margin-right:auto}
+.hero .btn{align-self:center}
+
+/* Separador lateral elegante */
+.side-sep{position:relative}
+.side-sep::before,.side-sep::after{content:"";position:absolute;top:4.8rem;bottom:1.5rem;width:1px;
+  background:linear-gradient(to bottom,transparent,var(--gold) 18%,var(--flor) 50%,var(--gold) 82%,transparent);opacity:.55}
+.side-sep::before{left:.35rem}
+.side-sep::after{right:.35rem}
+@media (max-width:700px){.side-sep::before{left:.15rem}.side-sep::after{right:.15rem}}
+
+/* Jesmonite */
+.jesmonite .prose{margin-top:1.6rem}
