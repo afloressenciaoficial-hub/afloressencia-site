@@ -393,3 +393,12 @@ button:disabled{opacity:.55;cursor:not-allowed}
   .hero::after{background-size:130px auto,auto,auto;background-position:right -45px top -6px,0 0,0 0}
   .historia,.sobre,.atelier{border-radius:36px;padding-left:1.3rem;padding-right:1.3rem}
 }
+
+/* Galeria editorial do atelier */
+.atelier-gallery{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.atelier-gallery figure{margin:0}
+.atelier-gallery img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:22px;display:block}
+.atelier-gallery figcaption{margin-top:.45rem;font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--muted);text-align:center}
+.atelier-gallery figure:nth-child(2){margin-top:2rem}
+.atelier-gallery figure:nth-child(3){margin-top:-1rem}
+@media (max-width:700px){.atelier-gallery{gap:.7rem}.atelier-gallery img{border-radius:16px}}
