@@ -184,3 +184,34 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
 @media (max-width:700px){
   .hero-logo{width:min(420px,88vw);transform:translateX(-1.6%)}
 }
+
+/* Hero compacto na primeira tela (feedback foto 2026-12-13)
+   Logo bem menor e mais acima, escalando também pela altura da tela
+   (vh/svh), para "Viva a sua essência", subtítulo e botão ficarem
+   totalmente visíveis sem rolar, em desktop e mobile. */
+.hero{
+  padding:clamp(.75rem,2.5vh,1.5rem) 1.25rem clamp(1rem,3vh,1.75rem);
+  padding-top:clamp(.75rem,2.5svh,1.5rem);
+  padding-bottom:clamp(1rem,3svh,1.75rem);
+}
+.hero-logo{
+  width:min(380px,84vw,48vh);
+  width:min(380px,84vw,48svh);
+  transform:translateX(-1.6%);
+}
+.hero-tagline{
+  font-size:clamp(1.9rem,min(6.5vw,6vh),3.4rem);
+  font-size:clamp(1.9rem,min(6.5vw,6svh),3.4rem);
+  margin-top:.35rem;
+}
+.hero-sub{
+  font-size:clamp(1.05rem,min(3vw,2.6vh),1.45rem);
+  font-size:clamp(1.05rem,min(3vw,2.6svh),1.45rem);
+  line-height:1.35;
+  margin:.5rem auto 1rem;
+}
+.hero .btn{padding:.65rem 1.7rem}
+.hero-place{margin-top:clamp(.75rem,2vh,1.1rem);margin-top:clamp(.75rem,2svh,1.1rem)}
+@media (max-width:700px){
+  .hero-logo{width:min(340px,84vw,42vh);width:min(340px,84vw,42svh)}
+}
