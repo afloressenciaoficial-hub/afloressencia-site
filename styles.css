@@ -225,9 +225,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
    NATAL 2026 (removível depois do Natal)
    Para remover: apagar este bloco, o bloco "Natal" no fim de
    app.js, e no index.html a class="natal", o canvas#snow,
-   a div.xmas-lights e a section.xmas-banner. Nada mais muda.
+   a div.xmas-garland e a section.xmas-banner. Nada mais muda.
    Luxo artesanal: dourado quente, vermelho profundo, roxo da
-   marca — sem verde/vermelho kitsch, fundo bege intacto.
+   marca, pinheiro verde profundo — fundo bege intacto.
    ============================================================ */
 :root{--xmas-red:#7a2430;--xmas-gold:#c9a227;--xmas-glow:rgba(255,205,110,.55)}
 body.natal{overflow-x:hidden}
@@ -235,21 +235,12 @@ body.natal{overflow-x:hidden}
 /* Neve suave (canvas, por cima do fundo, abaixo da nav e dos diálogos) */
 .snow{position:fixed;inset:0;width:100%;height:100%;z-index:12;pointer-events:none}
 
-/* Luzinhas quentes no topo, sobre a nav, sem tapar cliques */
-.xmas-lights{position:fixed;top:0;left:0;right:0;height:30px;z-index:25;pointer-events:none;
-  background:
-    radial-gradient(circle at 10px 12px,#ffe3a3 0 2.4px,var(--xmas-glow) 3.5px 7px,transparent 8.5px),
-    radial-gradient(circle at 38px 19px,#e8b4b8 0 2.2px,rgba(184,72,84,.35) 3.2px 6.5px,transparent 8px),
-    radial-gradient(circle at 66px 11px,#d9b8ec 0 2.2px,rgba(180,95,214,.32) 3.2px 6.5px,transparent 8px);
-  background-size:84px 30px;background-repeat:repeat-x;
-  animation:xmas-twinkle 3.2s ease-in-out infinite alternate}
-.xmas-lights::after{content:"";position:absolute;inset:0;
-  background:
-    radial-gradient(circle at 24px 17px,#fff3d6 0 2px,rgba(255,220,150,.45) 3px 6px,transparent 7.5px),
-    radial-gradient(circle at 52px 10px,#f3c6a5 0 2px,rgba(217,140,80,.35) 3px 6px,transparent 7.5px);
-  background-size:84px 30px;background-repeat:repeat-x;
-  animation:xmas-twinkle 2.6s ease-in-out infinite alternate-reverse}
-@keyframes xmas-twinkle{from{opacity:.72;filter:brightness(.96)}to{opacity:1;filter:brightness(1.14)}}
+/* Guirlanda de pinheiro sob a nav (SVG inline no index.html):
+   ramos, bagas, pinhas, bolinhas e laço — sem tapar menu/logo */
+.xmas-garland{max-width:1120px;width:calc(100% - 28px);margin:.35rem auto -1.4rem;
+  position:relative;z-index:5;pointer-events:none;line-height:0}
+.xmas-garland svg{display:block;width:100%;height:102px;overflow:visible}
+body.natal .hero{padding-top:.8rem}
 
 /* Brilho quente discreto no hero, sem mexer no tamanho/centramento */
 body.natal .hero-tagline{text-shadow:0 0 26px rgba(255,205,110,.45)}
@@ -281,10 +272,10 @@ body.natal .carousel{box-shadow:0 18px 45px rgba(59,42,30,.14),0 0 0 1px rgba(20
   .xmas-banner{border-radius:30px;padding:1rem 1.15rem}
   .xmas-banner-text strong{font-size:1.32rem}
   .btn-xmas{width:100%;text-align:center}
-  .xmas-lights{height:24px;background-size:64px 24px}
-  .xmas-lights::after{background-size:64px 24px}
+  .xmas-garland{margin-top:.2rem;margin-bottom:-.7rem}
+  .xmas-garland svg{height:54px}
+  body.natal .hero{padding-top:1.1rem}
 }
 @media (prefers-reduced-motion:reduce){
   .snow{display:none}
-  .xmas-lights,.xmas-lights::after{animation:none}
 }
