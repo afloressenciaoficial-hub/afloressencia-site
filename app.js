@@ -1,7 +1,7 @@
 "use strict";
 /* A Floressência — catálogo e encomenda por e-mail (sem servidor).
    Para atualizar preços/stock: edite a lista PRODUCTS abaixo e faça commit. */
-const ORDER_EMAIL = "jhonatacs@yahoo.com";
+const ORDER_EMAIL = "a.floressencia.oficial@gmail.com";
 
 const PRODUCTS = [
   { id:"bandeja-terra-nova", name:"Bandeja Terra Nova", size:"18 × 9,6 cm", price:35, stock:1, cat:"terra-nova bandejas",

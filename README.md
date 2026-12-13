@@ -2,7 +2,7 @@
 
 Site estático da A Floressência: catálogo com as 13 peças, preços, tamanhos e stock,
 seleção com quantidades e encomenda por e-mail já preenchido para
-**jhonatacs@yahoo.com** (o cliente só toca em enviar). Instagram
+**a.floressencia.oficial@gmail.com** (o cliente só toca em enviar). Instagram
 [@a.floressencia](https://www.instagram.com/a.floressencia) apenas como link social.
 Sem servidor, sem mensalidade de plataforma: o custo fixo é o domínio por ano.
 
@@ -45,7 +45,7 @@ Stock atual: 2 por peça, exceto Bandeja Terra Nova (1).
 
 ### 4. Depois de publicar
 - Colocar o link do domínio na bio do Instagram @a.floressencia.
-- Fazer uma encomenda de teste e confirmar que o e-mail chega a jhonatacs@yahoo.com.
+- Fazer uma encomenda de teste e confirmar que o e-mail chega a a.floressencia.oficial@gmail.com.
 
 ## Limitações atuais (decisões futuras)
 - Sem pagamento no site: pagamento e portes são combinados após a encomenda
