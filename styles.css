@@ -285,3 +285,21 @@ body.natal .carousel{box-shadow:0 18px 45px rgba(59,42,30,.14),0 0 0 1px rgba(20
 @media (prefers-reduced-motion:reduce){
   .snow{display:none}
 }
+
+/* Carrinho compacto + X sempre visível */
+.overlay{align-items:start;padding-top:4.5rem}
+.sheet{max-height:calc(100dvh - 6rem)}
+.close{position:sticky;float:right;top:0;right:0;z-index:5;width:42px;height:42px;border-radius:50%;
+  background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px rgba(59,42,30,.15);font-size:1.5rem;color:var(--ink)}
+@media (max-width:700px){
+  .overlay{padding:3.8rem .6rem .6rem}
+  .sheet{padding:1.1rem;border-radius:26px;max-height:calc(100dvh - 4.6rem)}
+  .sheet-wide h3{font-size:1.55rem;margin:.2rem 0 .7rem}
+  .cart-item{grid-template-columns:52px 1fr auto;gap:.7rem;padding:.6rem 0}
+  .cart-item img{width:52px;height:62px}
+  .cart-item h4{font-size:1.05rem}
+  .cart-item p{font-size:.82rem}
+  .total-row{font-size:1.1rem;margin:.8rem 0 .1rem}
+  form label{margin-top:.7rem;font-size:.88rem}
+  input,select,textarea{padding:.62rem .85rem;border-radius:13px;font-size:.95rem}
+}
