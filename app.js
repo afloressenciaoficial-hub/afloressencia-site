@@ -8,7 +8,7 @@ const WEB3FORMS_ACCESS_KEY = "a4768ba8-1f7b-46b5-82ec-75ff6b8cb81c"; // chave p�
    conta Stripe estar aprovada, os secrets estarem na Cloudflare e o webhook
    configurado — ver README. Com false, o fluxo atual (Web3Forms) não muda.
    O servidor tem a sua própria flag (STRIPE_CHECKOUT_ENABLED) como trava. */
-const STRIPE_CHECKOUT_ENABLED = false;
+const STRIPE_CHECKOUT_ENABLED = true;
 const STRIPE_CHECKOUT_ENDPOINT = "/api/checkout";
 
 const PRODUCTS = [
