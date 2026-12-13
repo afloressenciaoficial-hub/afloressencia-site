@@ -210,3 +210,44 @@ function toast(text){
 $("#year").textContent = new Date().getFullYear();
 renderGrid();
 renderCart();
+
+/* ---------- Carrossel de peças ---------- */
+(function carousel(){
+  const track = $("#carouselTrack"), dots = $("#carouselDots");
+  if (!track) return;
+  const featured = ["bandeja-terra-nova","tigela-concha","vaso-canelado","bandeja-organica-folha-dourada","prato-marmorizado","carrossel"]
+    .map(byId).filter(Boolean);
+  featured.forEach((p, i) => {
+    const fig = document.createElement("figure");
+    fig.className = "slide";
+    fig.innerHTML = `<img src="${p.imgs[0]}" alt="${p.name}" ${i ? 'loading="lazy"' : ""} data-open="${p.id}">
+      <figcaption><strong>${p.name}</strong><span>${eur(p.price)}</span></figcaption>`;
+    track.appendChild(fig);
+    const d = document.createElement("button");
+    d.type = "button"; d.setAttribute("aria-label", "Ver " + p.name);
+    d.addEventListener("click", () => go(i, true));
+    dots.appendChild(d);
+  });
+  let idx = 0, timer;
+  function go(i, manual){
+    idx = (i + featured.length) % featured.length;
+    track.style.transform = `translateX(-${idx * 100}%)`;
+    dots.querySelectorAll("button").forEach((d, j) => d.classList.toggle("is-active", j === idx));
+    if (manual) restart();
+  }
+  function restart(){ clearInterval(timer); timer = setInterval(() => go(idx + 1), 4500); }
+  $("#carouselPrev").addEventListener("click", () => go(idx - 1, true));
+  $("#carouselNext").addEventListener("click", () => go(idx + 1, true));
+  const box = $("#carousel");
+  box.addEventListener("mouseenter", () => clearInterval(timer));
+  box.addEventListener("mouseleave", restart);
+  let startX = null;
+  box.addEventListener("touchstart", (e) => { startX = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener("touchend", (e) => {
+    if (startX === null) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    if (Math.abs(dx) > 40) go(idx + (dx < 0 ? 1 : -1), true);
+    startX = null;
+  }, { passive: true });
+  go(0); restart();
+})();
