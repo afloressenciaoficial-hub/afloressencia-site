@@ -246,8 +246,11 @@ function handlePaymentReturn() {
     cart.clear();
     renderCart();
     const success = $("#orderSuccess");
+    const pedido = params.get("pedido");
     success.textContent =
-      "Obrigado! Recebemos a sua encomenda. Vamos confirmar o pagamento e a entrega por e-mail em breve.";
+      "Obrigado! Recebemos a sua encomenda" +
+      (pedido ? ` n.º ${pedido}` : "") +
+      ". Guarde este número. Vamos confirmar o pagamento e a entrega por e-mail em breve.";
     success.hidden = false;
     $("#cart").hidden = false;
     document.body.style.overflow = "hidden";

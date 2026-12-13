@@ -160,7 +160,7 @@ export function buildCheckoutForm({ order, siteOrigin, orderId, nowSeconds }) {
   form.set("client_reference_id", orderId);
   form.set(
     "success_url",
-    `${siteOrigin}/?pagamento=sucesso&session_id={CHECKOUT_SESSION_ID}`
+    `${siteOrigin}/?pagamento=sucesso&pedido=${encodeURIComponent(orderId)}&session_id={CHECKOUT_SESSION_ID}`
   );
   form.set("cancel_url", `${siteOrigin}/?pagamento=cancelado`);
   // Sessão válida por 1 hora: limita encomendas abandonadas "a segurar" peças.
