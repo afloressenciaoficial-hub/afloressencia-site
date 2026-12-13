@@ -1,8 +1,9 @@
 "use strict";
-/* A Floressência — catálogo e encomenda direta pelo site (FormSubmit).
+/* A Floressência — catálogo e encomenda direta pelo site (Web3Forms).
    Para atualizar preços/stock: edite a lista PRODUCTS abaixo e faça commit. */
 const ORDER_EMAIL = "a.floressencia.oficial@gmail.com";
-const ORDER_ENDPOINT = "https://formsubmit.co/ajax/" + ORDER_EMAIL;
+const ORDER_ENDPOINT = "https://api.web3forms.com/submit";
+const WEB3FORMS_ACCESS_KEY = "a4768ba8-1f7b-46b5-82ec-75ff6b8cb81c"; // chave pública
 
 const PRODUCTS = [
   { id:"bandeja-terra-nova", name:"Bandeja Terra Nova", size:"18 × 9,6 cm", price:35, stock:1, cat:"terra-nova bandejas",
@@ -172,7 +173,7 @@ $("#cartBtn").addEventListener("click", () => {
   renderCart(); $("#cart").hidden = false; document.body.style.overflow = "hidden";
 });
 
-/* ---------- Encomenda direta pelo site (FormSubmit AJAX) ---------- */
+/* ---------- Encomenda direta pelo site (Web3Forms) ---------- */
 $("#orderForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const name = $("#fName").value.trim();
@@ -216,37 +217,43 @@ $("#orderForm").addEventListener("submit", async (e) => {
     "&body=" + encodeURIComponent(message);
 
   const payload = {
+    access_key: WEB3FORMS_ACCESS_KEY,
+    subject: "Nova encomenda — A Floressência",
+    from_name: "Site A Floressência",
     name,
     email,
-    _replyto: email,
+    phone,
     message,
-    _subject: "Nova encomenda — A Floressência",
-    _template: "table",
-    _captcha: "false",
+    replyto: email,
   };
-  if (phone) payload.phone = phone;
 
   const originalLabel = submit.textContent;
   submit.disabled = true;
   submit.textContent = "A enviar...";
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
   try {
     const res = await fetch(ORDER_ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify(payload),
+      signal: controller.signal,
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok || !(data.success === true || data.success === "true"))
+    if (!res.ok || data.success !== true)
       throw new Error(data.message || ("HTTP " + res.status));
     cart.clear();
     e.target.reset();
     renderCart();
     success.hidden = false;
     toast("Encomenda enviada! Vamos confirmar consigo em breve.");
-  } catch (_) {
-    fail("Não foi possível enviar a encomenda agora. Tente outra vez ou use o botão abaixo.");
+  } catch (error) {
+    fail(error && error.name === "AbortError"
+      ? "O envio demorou demasiado e foi interrompido. Tente outra vez ou use o botão abaixo."
+      : "Não foi possível enviar a encomenda agora. Tente outra vez ou use o botão abaixo.");
     fallback.hidden = false;
   } finally {
+    clearTimeout(timeout);
     submit.disabled = false;
     submit.textContent = originalLabel;
   }
