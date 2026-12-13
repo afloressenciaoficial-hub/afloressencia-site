@@ -16,6 +16,7 @@ import {
 import {
   verifyStripeSignature,
   classifyCheckoutEvent,
+  buildNotificationEmail,
 } from "../_shared/webhook.js";
 import { createCheckoutHandler } from "../api/checkout.js";
 import { createWebhookHandler } from "../api/stripe-webhook.js";
@@ -115,8 +116,17 @@ test("parâmetros Checkout: EUR, locale pt, métodos dinâmicos, URLs certas", (
   assert.match(form.get("success_url"), /^https:\/\/afloressencia\.com\/\?pagamento=sucesso/);
   assert.equal(form.get("cancel_url"), "https://afloressencia.com/?pagamento=cancelado");
   assert.equal(form.get("shipping_address_collection[allowed_countries][0]"), "PT");
-  assert.equal(form.get("metadata[total_cents]"), "2500");
-  assert.ok(form.get("metadata[items]").length <= 500);
+  // Metadata legível em português (a Stripe mostra-a no e-mail/Dashboard)
+  assert.equal(form.get("metadata[Origem]"), "afloressencia.com");
+  assert.equal(form.get("metadata[Pedido]"), "AF-TESTE");
+  assert.equal(form.get("metadata[Cliente]"), customer.name);
+  assert.equal(form.get("metadata[Entrega]"), "Envio por correio / transportadora");
+  assert.equal(form.get("metadata[Pecas]"), "Vaso Canelado × 1");
+  assert.equal(form.get("metadata[Total]"), "25,00 EUR");
+  assert.ok(form.get("metadata[cod_pecas]").length <= 500);
+  assert.equal(form.get("metadata[customer_name]"), null);
+  assert.equal(form.get("metadata[items]"), null);
+  assert.equal(form.get("payment_intent_data[metadata][Pecas]"), "Vaso Canelado × 1");
 });
 
 function checkoutRequest(body, origin = "https://afloressencia.com") {
@@ -327,4 +337,28 @@ test("falha a enviar e-mail devolve erro para a Stripe repetir", async () => {
     env: { STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET, WEB3FORMS_ACCESS_KEY: "chave-teste" },
   });
   assert.equal(res.status, 502);
+});
+
+test("webhook lê metadata nova legível (Pedido/Pecas/Total/cod_pecas)", () => {
+  const event = checkoutEvent("checkout.session.completed", "paid", {
+    amount_total: 3500,
+    metadata: {
+      Origem: "afloressencia.com",
+      Pedido: "AF-NOVO",
+      Cliente: customer.name,
+      Telefone: customer.phone,
+      Entrega: "Envio por correio / transportadora",
+      Pecas: "Bandeja Terra Nova × 1",
+      Total: "35,00 EUR",
+      Mensagem: "Para oferta",
+      cod_pecas: "0:1",
+    },
+  });
+  assert.equal(classifyCheckoutEvent(event), "paid");
+  const email = buildNotificationEmail({ event, action: "paid", accessKey: "x" });
+  assert.match(email.subject, /AF-NOVO/);
+  assert.match(email.message, /Bandeja Terra Nova/);
+  assert.match(email.message, /Portes: a combinar/);
+  assert.match(email.message, /Mensagem do cliente: Para oferta/);
+  assert.doesNotMatch(email.message, /ATENÇÃO/);
 });

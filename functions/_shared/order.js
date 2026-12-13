@@ -189,16 +189,21 @@ export function buildCheckoutForm({ order, siteOrigin, orderId, nowSeconds }) {
     form.set(`${prefix}[price_data][product_data][metadata][product_id]`, product.id);
   });
 
+  /* Chaves legíveis em português: a Stripe mostra a metadata tal e qual
+     no e-mail de pagamento e no Dashboard — nada de customer_name/items 0:1.
+     cod_pecas é a única chave interna (índice:quantidade, para o stock);
+     o webhook lê também as chaves antigas, para sessões já criadas. */
   const metadata = {
-    source: ORDER_SOURCE,
-    order_id: orderId,
-    items: encodeItems(items),
-    total_cents: String(totalCents),
-    delivery: customer.delivery,
-    customer_name: meta(customer.name, 120),
-    customer_phone: meta(customer.phone, 40),
-    customer_message: meta(customer.message, 400),
+    Origem: "afloressencia.com",
+    Pedido: orderId,
+    Cliente: meta(customer.name, 120),
+    Entrega: DELIVERY_OPTIONS[customer.delivery] || customer.delivery,
+    Pecas: meta(items.map(({ product, qty }) => `${product.name} × ${qty}`).join("; ")),
+    Total: `${(totalCents / 100).toFixed(2).replace(".", ",")} EUR`,
+    cod_pecas: encodeItems(items),
   };
+  if (customer.phone) metadata.Telefone = meta(customer.phone, 40);
+  if (customer.message) metadata.Mensagem = meta(customer.message, 400);
   for (const [key, value] of Object.entries(metadata)) {
     form.set(`metadata[${key}]`, value);
     // Repetir no PaymentIntent ajuda a reconciliar no Dashboard da Stripe.

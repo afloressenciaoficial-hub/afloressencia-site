@@ -58,7 +58,7 @@ async function adjustStock(kv, items, sign) {
 export async function applyStockEvent(kv, event) {
   if (!kv || !event?.id) return { applied: false };
   const session = event.data?.object;
-  const items = decodeItems(session?.metadata?.items);
+  const items = decodeItems(session?.metadata?.cod_pecas || session?.metadata?.items);
   const eventKey = `event:${event.id}`;
   const reservationKey = session?.id ? `reservation:${session.id}` : null;
 

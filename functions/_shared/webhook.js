@@ -67,7 +67,9 @@ export async function verifyStripeSignature(
 export function classifyCheckoutEvent(event) {
   const session = event?.data?.object;
   if (!session || session.object !== "checkout.session") return "ignore";
-  if (session.metadata?.source !== ORDER_SOURCE) return "ignore";
+  const md = session.metadata || {};
+  if (md.Origem !== "afloressencia.com" && md.source !== ORDER_SOURCE)
+    return "ignore";
   switch (event.type) {
     case "checkout.session.completed":
       return session.payment_status === "paid" ? "paid" : "pending";
@@ -86,20 +88,34 @@ const SUBJECTS = {
   failed: "Pagamento falhou — encomenda A Floressência",
 };
 
+/* Total esperado: chave antiga total_cents ou nova Total "35,00 EUR". */
+function parseTotalCents(metadata) {
+  if (metadata.total_cents) return Number(metadata.total_cents) || null;
+  const m = String(metadata.Total || "").match(/([\d.]+),(\d{2})/);
+  return m ? Number(m[1].replace(/\./g, "")) * 100 + Number(m[2]) : null;
+}
+
 /** Monta o e-mail para o Jose (via Web3Forms, server-side). */
 export function buildNotificationEmail({ event, action, accessKey }) {
   const session = event.data.object;
   const metadata = session.metadata || {};
-  const items = decodeItems(metadata.items);
-  const orderId = metadata.order_id || session.client_reference_id || session.id;
+  const items = decodeItems(metadata.cod_pecas || metadata.items);
+  const orderId = metadata.Pedido || metadata.order_id || session.client_reference_id || session.id;
   const amountCents =
     typeof session.amount_total === "number"
       ? session.amount_total
-      : Number(metadata.total_cents) || 0;
-  const expectedCents = Number(metadata.total_cents) || null;
+      : parseTotalCents(metadata) || 0;
+  const expectedCents = parseTotalCents(metadata);
   const customer = session.customer_details || {};
   const shipping = session.shipping_details || session.collected_information?.shipping_details;
-  const deliveryLabel = DELIVERY_OPTIONS[metadata.delivery] || metadata.delivery || "—";
+  const deliveryCode =
+    metadata.delivery ||
+    Object.entries(DELIVERY_OPTIONS).find(([, label]) => label === metadata.Entrega)?.[0];
+  const deliveryLabel =
+    metadata.Entrega || DELIVERY_OPTIONS[metadata.delivery] || metadata.delivery || "—";
+  const metaName = metadata.Cliente || metadata.customer_name;
+  const metaPhone = metadata.Telefone || metadata.customer_phone;
+  const metaMessage = metadata.Mensagem || metadata.customer_message;
 
   const lines = [];
   if (action === "paid")
@@ -127,14 +143,14 @@ export function buildNotificationEmail({ event, action, accessKey }) {
     lines.push(
       `ATENÇÃO: total da sessão (${formatEUR(amountCents)}) difere do total da encomenda (${formatEUR(expectedCents)}). Verifique na Stripe antes de preparar.`
     );
-  if (metadata.delivery === "envio")
+  if (deliveryCode === "envio")
     lines.push("Portes: a combinar com o cliente (não incluídos no pagamento).");
 
   lines.push(
     "",
-    `Nome: ${customer.name || metadata.customer_name || "—"}`,
+    `Nome: ${customer.name || metaName || "—"}`,
     `E-mail: ${customer.email || session.customer_email || "—"}`,
-    `Telefone: ${customer.phone || metadata.customer_phone || "—"}`,
+    `Telefone: ${customer.phone || metaPhone || "—"}`,
     `Entrega: ${deliveryLabel}`
   );
   if (shipping?.address) {
@@ -145,8 +161,7 @@ export function buildNotificationEmail({ event, action, accessKey }) {
         .join(", ")}`
     );
   }
-  if (metadata.customer_message)
-    lines.push(`Mensagem do cliente: ${metadata.customer_message}`);
+  if (metaMessage) lines.push(`Mensagem do cliente: ${metaMessage}`);
   lines.push(
     "",
     `Sessão Stripe: ${session.id}`,
@@ -158,7 +173,7 @@ export function buildNotificationEmail({ event, action, accessKey }) {
     access_key: accessKey,
     subject: `${SUBJECTS[action]} · ${orderId}`,
     from_name: "Site A Floressência (Stripe)",
-    name: customer.name || metadata.customer_name || "Cliente A Floressência",
+    name: customer.name || metaName || "Cliente A Floressência",
     email: customer.email || session.customer_email || "",
     replyto: customer.email || session.customer_email || "",
     message: lines.join("\n"),
