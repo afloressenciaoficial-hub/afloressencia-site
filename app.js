@@ -62,7 +62,9 @@ function renderGrid(filter = currentFilter){
       const card = document.createElement("article");
       card.className = "card";
       card.innerHTML = `
-        <img src="${p.imgs[0]}" alt="${p.name}" loading="lazy" width="1200" height="1600" data-open="${p.id}">
+        <button class="card-photo" type="button" data-open="${p.id}" aria-label="Ver ${p.name}">
+          <img src="${p.imgs[0]}" alt="${p.name}" loading="lazy" decoding="async" width="1200" height="1600">
+        </button>
         <h3>${p.name}</h3>
         <p class="size">${p.size}</p>
         <p class="stock">${stockLabel(p)}</p>
@@ -73,8 +75,8 @@ function renderGrid(filter = currentFilter){
 }
 document.querySelectorAll(".filter").forEach((b) =>
   b.addEventListener("click", () => {
-    document.querySelectorAll(".filter").forEach((x) => x.classList.remove("is-active"));
-    b.classList.add("is-active");
+    document.querySelectorAll(".filter").forEach((x) => { x.classList.remove("is-active"); x.setAttribute("aria-pressed", "false"); });
+    b.classList.add("is-active"); b.setAttribute("aria-pressed", "true");
     renderGrid(b.dataset.filter);
   }));
 
@@ -98,12 +100,12 @@ function openDetail(id){
   if (p.imgs.length > 1) p.imgs.forEach((src, i) => {
     const t = document.createElement("button");
     t.type = "button"; t.className = i === 0 ? "is-active" : "";
-    t.setAttribute("aria-label", "Foto " + (i + 1) + " de " + p.name);
-    t.innerHTML = `<img src="${src}" alt="">`;
+    t.setAttribute("aria-label", "Foto " + (i + 1) + " de " + p.name); t.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+    t.innerHTML = `<img src="${src}" alt="" loading="lazy" decoding="async" width="1200" height="1600">`;
     t.addEventListener("click", () => {
       img.src = src;
-      thumbs.querySelectorAll("button").forEach((x) => x.classList.remove("is-active"));
-      t.classList.add("is-active");
+      thumbs.querySelectorAll("button").forEach((x) => { x.classList.remove("is-active"); x.setAttribute("aria-pressed", "false"); });
+      t.classList.add("is-active"); t.setAttribute("aria-pressed", "true");
     });
     thumbs.appendChild(t);
   });
@@ -146,16 +148,16 @@ function renderCart(){
     const row = document.createElement("div");
     row.className = "cart-item";
     row.innerHTML = `
-      <img src="${p.imgs[0]}" alt="${p.name}">
+      <img src="${p.imgs[0]}" alt="${p.name}" loading="lazy" decoding="async" width="1200" height="1600">
       <div>
         <h4>${p.name}</h4>
         <p>${p.size} · ${eur(p.price)}</p>
-        <button class="remove" type="button" data-remove="${id}">Remover</button>
+        <button class="remove" type="button" data-remove="${id}" aria-label="Remover ${p.name} da seleção">Remover</button>
       </div>
       <div class="qty">
-        <button type="button" data-dec="${id}" aria-label="Diminuir">−</button>
+        <button type="button" data-dec="${id}" aria-label="Diminuir quantidade de ${p.name}">−</button>
         <output>${qty}</output>
-        <button type="button" data-inc="${id}" aria-label="Aumentar">+</button>
+        <button type="button" data-inc="${id}" aria-label="Aumentar quantidade de ${p.name}">+</button>
       </div>`;
     wrap.appendChild(row);
   });
@@ -440,7 +442,7 @@ refreshStock();
   featured.forEach((p, i) => {
     const fig = document.createElement("figure");
     fig.className = "slide";
-    fig.innerHTML = `<img src="${p.imgs[0]}" alt="${p.name}" ${i ? 'loading="lazy"' : ""} data-open="${p.id}">
+    fig.innerHTML = `<img src="${p.imgs[0]}" alt="${p.name}" ${i ? 'loading="lazy"' : 'fetchpriority="low"'} decoding="async" width="1200" height="1600" data-open="${p.id}">
       <figcaption><strong>${p.name}</strong><span>${eur(p.price)}</span></figcaption>`;
     track.appendChild(fig);
     const d = document.createElement("button");
@@ -452,7 +454,7 @@ refreshStock();
   function go(i, manual){
     idx = (i + featured.length) % featured.length;
     track.style.transform = `translateX(-${idx * 100}%)`;
-    dots.querySelectorAll("button").forEach((d, j) => d.classList.toggle("is-active", j === idx));
+    dots.querySelectorAll("button").forEach((d, j) => { d.classList.toggle("is-active", j === idx); d.setAttribute("aria-current", j === idx ? "true" : "false"); });
     if (manual) restart();
   }
   function restart(){ clearInterval(timer); timer = setInterval(() => go(idx + 1), 4500); }
@@ -492,15 +494,15 @@ refreshStock();
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.max(28, Math.min(80, Math.round((w * h) / 22000)));
+    const count = Math.max(14, Math.min(42, Math.round((w * h) / 42000)));
     flakes = Array.from({ length: count }, () => ({
       x: Math.random() * w,
       y: Math.random() * h,
-      r: 0.8 + Math.random() * 1.9,
-      speed: 14 + Math.random() * 26,          // px/s, queda lenta
-      sway: 6 + Math.random() * 14,            // amplitude do balanço
+      r: 0.7 + Math.random() * 1.4,
+      speed: 8 + Math.random() * 15,           // px/s, queda muito lenta
+      sway: 4 + Math.random() * 9,             // amplitude do balanço
       phase: Math.random() * Math.PI * 2,
-      alpha: 0.35 + Math.random() * 0.5,
+      alpha: 0.18 + Math.random() * 0.32,
       color: COLORS[Math.floor(Math.random() * COLORS.length)],
     }));
   }
@@ -512,15 +514,13 @@ refreshStock();
     ctx.clearRect(0, 0, w, h);
     for (const f of flakes){
       f.y += f.speed * dt;
-      f.phase += dt * 0.7;
+      f.phase += dt * 0.45;
       if (f.y > h + 4){ f.y = -4; f.x = Math.random() * w; }
       const x = f.x + Math.sin(f.phase) * f.sway * 0.35;
       const twinkle = 0.75 + 0.25 * Math.sin(f.phase * 2.3);
       ctx.beginPath();
       ctx.arc(x, f.y, f.r, 0, Math.PI * 2);
       ctx.fillStyle = `rgba(${f.color},${(f.alpha * twinkle).toFixed(3)})`;
-      ctx.shadowColor = "rgba(255,205,110,.55)";
-      ctx.shadowBlur = f.r > 2 ? 7 : 3;
       ctx.fill();
     }
     ctx.shadowBlur = 0;
