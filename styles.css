@@ -172,3 +172,15 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
 
 /* Jesmonite */
 .jesmonite .prose{margin-top:1.6rem}
+
+/* Centramento ótico do hero (feedback foto 2026-12-13)
+   A palavra FLORESSÊNCIA já está centrada na imagem, mas o motivo
+   A + flores pesa ~2-3% para a direita do eixo. Logo um pouco menor
+   (para a palavra não fugir muito além de "Viva a sua essência") e
+   deslocado ligeiramente para a esquerda, para o A alinhar com o
+   eixo visual da frase, do subtítulo e do botão. */
+.hero{width:100%}
+.hero-logo{width:min(500px,86vw);transform:translateX(-1.6%)}
+@media (max-width:700px){
+  .hero-logo{width:min(420px,88vw);transform:translateX(-1.6%)}
+}
