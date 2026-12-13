@@ -14,6 +14,7 @@ import {
   classifyCheckoutEvent,
   buildNotificationEmail,
 } from "../_shared/webhook.js";
+import { applyStockEvent } from "../_shared/stock.js";
 
 const WEB3FORMS_URL = "https://api.web3forms.com/submit";
 const MAX_BODY_BYTES = 256 * 1024;
@@ -59,6 +60,18 @@ export function createWebhookHandler({ fetchImpl = fetch } = {}) {
     if (kv && event.id) {
       const seen = await kv.get(event.id).catch(() => null);
       if (seen) return json(200, { received: true, duplicate: true });
+    }
+
+    // Baixa/reposição automática de stock (binding STOCK_KV), antes do
+    // e-mail: se o e-mail falhar e a Stripe repetir, event:<id> no KV
+    // impede baixar duas vezes. Sem binding, comportamento anterior.
+    if (env.STOCK_KV) {
+      try {
+        await applyStockEvent(env.STOCK_KV, event);
+      } catch {
+        console.error("STOCK_KV update failed for", event.id);
+        return json(502, { error: "stock_update_failed" }); // Stripe repete
+      }
     }
 
     const payload = buildNotificationEmail({

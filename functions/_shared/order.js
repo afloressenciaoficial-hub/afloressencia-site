@@ -58,7 +58,7 @@ function normalizeDelivery(value) {
  * Entrada esperada: { items: [{id, qty}], name, email, phone, delivery, message }
  * Preços vindos do cliente são deliberadamente ignorados.
  */
-export function validateOrderInput(input) {
+export function validateOrderInput(input, stockMap = null) {
   if (!input || typeof input !== "object" || Array.isArray(input))
     throw new OrderError(400, "invalid_body", "Pedido inválido.");
 
@@ -97,11 +97,15 @@ export function validateOrderInput(input) {
   let totalCents = 0;
   for (const [id, qty] of quantities) {
     const product = byId.get(id);
-    if (qty > product.stock)
+    const available =
+      stockMap && Number.isInteger(stockMap[id]) ? stockMap[id] : product.stock;
+    if (qty > available)
       throw new OrderError(
         409,
         "insufficient_stock",
-        `Só temos ${product.stock} unidade(s) de ${product.name}. Ajuste a quantidade.`
+        available <= 0
+          ? `${product.name} está esgotada de momento.`
+          : `Só temos ${available} unidade(s) de ${product.name}. Ajuste a quantidade.`
       );
     const lineTotalCents = product.priceCents * qty;
     totalCents += lineTotalCents;

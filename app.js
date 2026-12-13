@@ -52,7 +52,9 @@ function stockLabel(p){
 }
 
 /* ---------- Catálogo ---------- */
-function renderGrid(filter = "todas"){
+let currentFilter = "todas";
+function renderGrid(filter = currentFilter){
+  currentFilter = filter;
   const grid = $("#grid");
   grid.innerHTML = "";
   PRODUCTS.filter((p) => filter === "todas" || p.cat.split(" ").includes(filter))
@@ -65,7 +67,7 @@ function renderGrid(filter = "todas"){
         <p class="size">${p.size}</p>
         <p class="stock">${stockLabel(p)}</p>
         <p class="price">${eur(p.price)}</p>
-        <button class="btn" type="button" data-open="${p.id}">Ver e adicionar</button>`;
+        <button class="btn" type="button" data-open="${p.id}"${p.stock <= 0 ? " disabled" : ""}>${p.stock <= 0 ? "Esgotado" : "Ver e adicionar"}</button>`;
       grid.appendChild(card);
     });
 }
@@ -80,12 +82,15 @@ document.querySelectorAll(".filter").forEach((b) =>
 let detailId = null, detailQty = 1;
 function openDetail(id){
   const p = byId(id); if (!p) return;
-  detailId = id; detailQty = 1;
+  detailId = id; detailQty = p.stock > 0 ? 1 : 0;
   $("#detailName").textContent = p.name;
   $("#detailSize").textContent = p.size;
   $("#detailStock").textContent = stockLabel(p);
   $("#detailPrice").textContent = eur(p.price);
   $("#detailQty").textContent = detailQty;
+  const addBtn = $("#detailAdd");
+  addBtn.disabled = p.stock <= 0;
+  addBtn.textContent = p.stock <= 0 ? "Esgotado" : "Adicionar à seleção";
   const img = $("#detailImg");
   img.src = p.imgs[0]; img.alt = p.name;
   const thumbs = $("#detailThumbs");
@@ -106,7 +111,9 @@ function openDetail(id){
   document.body.style.overflow = "hidden";
 }
 $("#detailMinus").addEventListener("click", () => {
-  detailQty = Math.max(1, detailQty - 1); $("#detailQty").textContent = detailQty;
+  const p = byId(detailId);
+  detailQty = Math.max(p && p.stock > 0 ? 1 : 0, detailQty - 1);
+  $("#detailQty").textContent = detailQty;
 });
 $("#detailPlus").addEventListener("click", () => {
   const p = byId(detailId);
@@ -120,6 +127,7 @@ $("#detailAdd").addEventListener("click", () => {
 /* ---------- Seleção ---------- */
 function addToCart(id, qty){
   const p = byId(id);
+  if (!p || p.stock <= 0 || qty <= 0) { toast("Esta peça está esgotada de momento."); return; }
   const next = Math.min(p.stock, (cart.get(id) || 0) + qty);
   cart.set(id, next);
   renderCart();
@@ -389,11 +397,39 @@ function toast(text){
   toastTimer = setTimeout(() => { t.hidden = true; }, 3200);
 }
 
+/* Stock real do servidor (KV via /api/stock). Se falhar, fica o stock
+   do catálogo acima. Esgotado (0) deixa de ser comprável na UI. */
+async function refreshStock(){
+  try {
+    const res = await fetch("/api/stock", { headers: { Accept: "application/json" } });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data || typeof data.stock !== "object") return;
+    let changed = false;
+    PRODUCTS.forEach((p) => {
+      const qty = data.stock[p.id];
+      if (Number.isInteger(qty) && qty >= 0 && qty !== p.stock) {
+        p.stock = qty; changed = true;
+      }
+      // Seleção nunca acima do stock real.
+      if (cart.has(p.id)) {
+        if (p.stock <= 0) cart.delete(p.id);
+        else if (cart.get(p.id) > p.stock) cart.set(p.id, p.stock);
+      }
+    });
+    if (!changed) return;
+    renderGrid();
+    renderCart();
+    if (detailId && !$("#detail").hidden) openDetail(detailId);
+  } catch { /* sem rede/endpoint: mantém catálogo */ }
+}
+
 $("#year").textContent = new Date().getFullYear();
 renderGrid();
 renderCart();
 applyStripeCheckoutLabels();
 handlePaymentReturn();
+refreshStock();
 
 /* ---------- Carrossel de peças ---------- */
 (function carousel(){

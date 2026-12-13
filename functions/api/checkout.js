@@ -5,6 +5,7 @@
    O browser envia apenas ids/quantidades e dados do cliente;
    preços e stock são validados no servidor (functions/_shared/order.js). */
 import { validateOrderInput, buildCheckoutForm, OrderError } from "../_shared/order.js";
+import { getStock } from "../_shared/stock.js";
 
 const STRIPE_CHECKOUT_URL = "https://api.stripe.com/v1/checkout/sessions";
 const MAX_BODY_BYTES = 16 * 1024;
@@ -50,7 +51,9 @@ export function createCheckoutHandler({ fetchImpl = fetch } = {}) {
 
     let order;
     try {
-      order = validateOrderInput(input);
+      // Stock real do KV quando o binding existe; sem KV, catálogo.
+      const stock = env.STOCK_KV ? await getStock(env.STOCK_KV) : null;
+      order = validateOrderInput(input, stock);
     } catch (error) {
       if (error instanceof OrderError)
         return json(error.status, { error: error.code, message: error.message });
