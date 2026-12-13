@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Floressência — Artesanato em Jesmonite · Porto</title>
+<meta name="description" content="Peças autorais em Jesmonite, feitas à mão no Porto. Viva a sua essência. Elegância em cada detalhe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="assets/bandeja-terra-nova-1.jpg">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="#inicio" aria-label="A Floressência — início">
+    <span class="monogram" aria-hidden="true">A</span>
+    <span class="brand-text">A FLORESSÊNCIA<small>ARTESANATO</small></span>
+  </a>
+  <nav aria-label="Principal">
+    <a href="#colecao">Coleção</a>
+    <a href="#atelier">Atelier</a>
+    <a href="#encomendar">Como encomendar</a>
+    <a href="https://www.instagram.com/a.floressencia" target="_blank" rel="noopener">Instagram</a>
+  </nav>
+  <button id="cartBtn" class="cart-btn" type="button" aria-label="Abrir a sua seleção">
+    Seleção <span id="cartCount" class="cart-count">0</span>
+  </button>
+</header>
+
+<main id="inicio">
+  <section class="hero">
+    <p class="eyebrow">Porto · Portugal</p>
+    <h1>Viva a sua essência</h1>
+    <p class="hero-sub">Peças autorais em Jesmonite.<br>Elegância em cada detalhe.</p>
+    <a class="btn btn-gold" href="#colecao">Ver a coleção</a>
+    <figure class="hero-photo">
+      <img src="assets/bandeja-organica-1.jpg" alt="Bandeja Orgânica Folha Dourada em Jesmonite" width="1200" height="1600">
+    </figure>
+  </section>
+
+  <section id="colecao" class="section">
+    <p class="eyebrow">Coleção</p>
+    <h2>Peças disponíveis</h2>
+    <div class="filters" role="group" aria-label="Filtrar peças">
+      <button type="button" class="filter is-active" data-filter="todas">Todas</button>
+      <button type="button" class="filter" data-filter="terra-nova">Terra Nova</button>
+      <button type="button" class="filter" data-filter="bandejas">Bandejas</button>
+      <button type="button" class="filter" data-filter="tigelas-pratos">Tigelas e pratos</button>
+      <button type="button" class="filter" data-filter="vasos-objetos">Vasos e objetos</button>
+    </div>
+    <div id="grid" class="grid" aria-live="polite"></div>
+    <p class="note">Preços em euros. Portes de envio e pagamento são combinados consigo após a encomenda.</p>
+  </section>
+
+  <section id="atelier" class="section atelier">
+    <div class="atelier-text">
+      <p class="eyebrow">O atelier</p>
+      <h2>Feito à mão,<br><em>nenhuma peça sai igual</em></h2>
+      <p>Cada peça da A Floressência nasce no Porto, moldada e acabada uma a uma em Jesmonite. Pequenas variações de tom, veios e textura fazem parte da peça — é isso que a torna única.</p>
+      <p>Formas orgânicas, tons terra e um toque dourado discreto, para trazer calma e elegância ao seu espaço.</p>
+      <a class="text-link" href="https://www.instagram.com/a.floressencia" target="_blank" rel="noopener">@a.floressencia no Instagram →</a>
+    </div>
+    <figure class="atelier-photo">
+      <img src="assets/tigela-concha-1.jpg" alt="Tigela Concha em Jesmonite" loading="lazy" width="1200" height="1600">
+    </figure>
+  </section>
+
+  <section id="encomendar" class="section steps">
+    <p class="eyebrow">Como encomendar</p>
+    <h2>Simples, em três passos</h2>
+    <ol class="steps-list">
+      <li><span class="step-num">1</span><h3>Escolha as peças</h3><p>Adicione à sua seleção as peças e quantidades que deseja.</p></li>
+      <li><span class="step-num">2</span><h3>Envie a encomenda</h3><p>Preencha o seu nome e toque em enviar — o seu e-mail abre já preenchido, é só confirmar o envio.</p></li>
+      <li><span class="step-num">3</span><h3>Confirmamos consigo</h3><p>Respondemos a confirmar disponibilidade, pagamento e entrega ou levantamento no Porto.</p></li>
+    </ol>
+  </section>
+</main>
+
+<footer>
+  <p class="footer-brand">A FLORESSÊNCIA</p>
+  <p>Artesanato em Jesmonite · Porto, Portugal</p>
+  <p><a href="https://www.instagram.com/a.floressencia" target="_blank" rel="noopener">Instagram @a.floressencia</a></p>
+  <p class="footer-small">© <span id="year"></span> A Floressência. Peças feitas à mão; pequenas variações são naturais.</p>
+</footer>
+
+<!-- Detalhe da peça -->
+<div id="detail" class="overlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="detailName">
+    <button class="close" type="button" data-close aria-label="Fechar">×</button>
+    <div class="detail-media">
+      <img id="detailImg" src="" alt="">
+      <div id="detailThumbs" class="thumbs"></div>
+    </div>
+    <div class="detail-body">
+      <h3 id="detailName"></h3>
+      <p id="detailSize" class="muted"></p>
+      <p id="detailStock" class="stock"></p>
+      <p id="detailPrice" class="price"></p>
+      <div class="qty-row">
+        <span>Quantidade</span>
+        <div class="qty" aria-label="Quantidade">
+          <button type="button" id="detailMinus" aria-label="Diminuir quantidade">−</button>
+          <output id="detailQty">1</output>
+          <button type="button" id="detailPlus" aria-label="Aumentar quantidade">+</button>
+        </div>
+      </div>
+      <button id="detailAdd" class="btn btn-gold btn-block" type="button">Adicionar à seleção</button>
+    </div>
+  </div>
+</div>
+
+<!-- Seleção / encomenda -->
+<div id="cart" class="overlay" hidden>
+  <div class="sheet sheet-wide" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+    <button class="close" type="button" data-close aria-label="Fechar">×</button>
+    <h3 id="cartTitle">A sua seleção</h3>
+    <div id="cartItems"></div>
+    <p id="cartEmpty" class="muted">A sua seleção está vazia. Escolha uma peça da coleção para começar.</p>
+    <div id="cartFooter" hidden>
+      <p class="total-row"><span>Total</span><strong id="cartTotal">0 €</strong></p>
+      <p class="note">Portes e pagamento combinados após confirmação.</p>
+      <form id="orderForm" novalidate>
+        <label>Nome *
+          <input id="fName" name="name" type="text" autocomplete="name" required placeholder="O seu nome">
+        </label>
+        <label>Telefone (opcional)
+          <input id="fPhone" name="phone" type="tel" autocomplete="tel" placeholder="+351 …">
+        </label>
+        <label>Entrega
+          <select id="fDelivery" name="delivery">
+            <option>Levantamento no Porto</option>
+            <option>Envio por correio / transportadora</option>
+            <option>A combinar</option>
+          </select>
+        </label>
+        <label>Mensagem (opcional)
+          <textarea id="fMessage" name="message" rows="2" placeholder="Alguma nota sobre a encomenda…"></textarea>
+        </label>
+        <p id="formError" class="error" role="alert" hidden></p>
+        <button class="btn btn-gold btn-block" type="submit">Enviar encomenda por e-mail</button>
+        <p class="note">Ao tocar, abre a sua aplicação de e-mail com a encomenda já preenchida. É só tocar em enviar.</p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
