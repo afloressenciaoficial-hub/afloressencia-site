@@ -4,6 +4,12 @@
 const ORDER_EMAIL = "a.floressencia.oficial@gmail.com";
 const ORDER_ENDPOINT = "https://api.web3forms.com/submit";
 const WEB3FORMS_ACCESS_KEY = "a4768ba8-1f7b-46b5-82ec-75ff6b8cb81c"; // chave pública
+/* Stripe Checkout (preparado, DESLIGADO): só mudar para true depois de a
+   conta Stripe estar aprovada, os secrets estarem na Cloudflare e o webhook
+   configurado — ver README. Com false, o fluxo atual (Web3Forms) não muda.
+   O servidor tem a sua própria flag (STRIPE_CHECKOUT_ENABLED) como trava. */
+const STRIPE_CHECKOUT_ENABLED = false;
+const STRIPE_CHECKOUT_ENDPOINT = "/api/checkout";
 
 const PRODUCTS = [
   { id:"bandeja-terra-nova", name:"Bandeja Terra Nova", size:"18 × 9,6 cm", price:35, stock:1, cat:"terra-nova bandejas",
@@ -173,6 +179,118 @@ $("#cartBtn").addEventListener("click", () => {
   renderCart(); $("#cart").hidden = false; document.body.style.overflow = "hidden";
 });
 
+/* ---------- Stripe Checkout (atrás de flag, desligado) ----------
+   Quando ligado, o submit NÃO envia e-mail de encomenda: cria a sessão no
+   servidor (/api/checkout, preços validados lá) e redireciona para a página
+   de pagamento da Stripe (cartão/MB WAY). O e-mail da encomenda só chega ao
+   Jose pelo webhook, depois do pagamento — sem encomendas por pagar. */
+const PENDING_ORDER_KEY = "afloressencia-pending-order";
+
+async function startStripeCheckout({ name, email, phone, fail }) {
+  const submit = $("#orderSubmit");
+  const err = $("#formError");
+  err.hidden = true;
+  $("#orderFallback").hidden = true;
+  $("#orderSuccess").hidden = true;
+  const delivery = $("#fDelivery").value;
+  const message = $("#fMessage").value.trim();
+  const items = [...cart.entries()].map(([id, qty]) => ({ id, qty }));
+  // Guardar seleção/formulário para restaurar se o cliente cancelar na Stripe.
+  try {
+    sessionStorage.setItem(PENDING_ORDER_KEY, JSON.stringify({
+      items, name, email, phone, delivery, message,
+    }));
+  } catch { /* sessionStorage indisponível: segue sem restaurar */ }
+
+  const originalLabel = submit.textContent;
+  submit.disabled = true;
+  submit.textContent = "A preparar pagamento...";
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  try {
+    const res = await fetch(STRIPE_CHECKOUT_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({ items, name, email, phone, delivery, message }),
+      signal: controller.signal,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.url)
+      throw new Error(data.message || "Não foi possível iniciar o pagamento agora.");
+    window.location.assign(data.url); // página hospedada da Stripe
+  } catch (error) {
+    fail(error && error.name === "AbortError"
+      ? "O pagamento demorou demasiado a preparar. Tente outra vez."
+      : (error.message || "Não foi possível iniciar o pagamento agora. Tente outra vez."));
+    submit.disabled = false;
+    submit.textContent = originalLabel;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+/* Regresso da Stripe: ?pagamento=sucesso|cancelado.
+   O sucesso aqui é só visual — quem confirma o pagamento é o webhook. */
+function handlePaymentReturn() {
+  const params = new URLSearchParams(window.location.search);
+  const result = params.get("pagamento");
+  if (result !== "sucesso" && result !== "cancelado") return;
+  history.replaceState(null, "", window.location.pathname + window.location.hash);
+  let pending = null;
+  try {
+    pending = JSON.parse(sessionStorage.getItem(PENDING_ORDER_KEY) || "null");
+  } catch { pending = null; }
+
+  if (result === "sucesso") {
+    try { sessionStorage.removeItem(PENDING_ORDER_KEY); } catch { /* ok */ }
+    cart.clear();
+    renderCart();
+    const success = $("#orderSuccess");
+    success.textContent =
+      "Obrigado! Recebemos a sua encomenda. Vamos confirmar o pagamento e a entrega por e-mail em breve.";
+    success.hidden = false;
+    $("#cart").hidden = false;
+    document.body.style.overflow = "hidden";
+    toast("Obrigado pela sua encomenda!");
+    return;
+  }
+  // Cancelado: restaurar seleção e dados para o cliente tentar outra vez.
+  if (pending && Array.isArray(pending.items)) {
+    cart.clear();
+    pending.items.forEach(({ id, qty }) => {
+      const p = byId(id);
+      if (p) cart.set(id, Math.max(1, Math.min(p.stock, qty || 1)));
+    });
+    $("#fName").value = pending.name || "";
+    $("#fEmail").value = pending.email || "";
+    $("#fPhone").value = pending.phone || "";
+    if (pending.delivery) $("#fDelivery").value = pending.delivery;
+    $("#fMessage").value = pending.message || "";
+  }
+  renderCart();
+  if (cart.size > 0) {
+    $("#cart").hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+  toast("Pagamento cancelado. A sua seleção ficou guardada.");
+}
+
+/* Textos do modo pagamento — só aplicados quando a flag estiver ligada. */
+function applyStripeCheckoutLabels() {
+  if (!STRIPE_CHECKOUT_ENABLED) return;
+  $("#orderSubmit").textContent = "Pagar com cartão ou MB WAY";
+  const notes = document.querySelectorAll("#cartFooter .note");
+  if (notes[0]) notes[0].textContent =
+    "Total das peças. Se escolher envio, os portes são combinados depois da confirmação.";
+  if (notes[1]) notes[1].textContent =
+    "Pagamento seguro na página da Stripe (cartão ou MB WAY).";
+  const steps = document.querySelectorAll(".steps-list li p");
+  if (steps[1]) steps[1].textContent =
+    "Preencha os seus dados e pague com cartão ou MB WAY na página segura da Stripe.";
+  if (steps[2]) steps[2].textContent =
+    "Confirmamos a encomenda, a entrega ou levantamento no Porto e, se for envio, os portes.";
+}
+
 /* ---------- Encomenda direta pelo site (Web3Forms) ---------- */
 $("#orderForm").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -191,6 +309,8 @@ $("#orderForm").addEventListener("submit", async (e) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
     return fail("Indique um e-mail válido para podermos responder-lhe.", "#fEmail");
   if (cart.size === 0) return fail("A sua seleção está vazia.");
+  if (STRIPE_CHECKOUT_ENABLED)
+    return startStripeCheckout({ name, email, phone, fail });
   err.hidden = true;
   fallback.hidden = true;
   success.hidden = true;
@@ -269,6 +389,8 @@ function toast(text){
 $("#year").textContent = new Date().getFullYear();
 renderGrid();
 renderCart();
+applyStripeCheckoutLabels();
+handlePaymentReturn();
 
 /* ---------- Carrossel de peças ---------- */
 (function carousel(){
@@ -309,4 +431,73 @@ renderCart();
     startX = null;
   }, { passive: true });
   go(0); restart();
+})();
+
+/* ============================================================
+   NATAL 2026 (removível): neve suave dourada/branca.
+   Poucas partículas, pointer-events:none (no CSS), pausa com a
+   aba oculta e não corre com prefers-reduced-motion.
+   Para remover: apagar este bloco + ver nota em styles.css.
+   ============================================================ */
+(function natalSnow(){
+  const canvas = document.getElementById("snow");
+  if (!canvas || !canvas.getContext) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const ctx = canvas.getContext("2d");
+  const COLORS = ["255,255,255", "255,227,163", "243,214,170", "233,205,244"];
+  let w = 0, h = 0, flakes = [], raf = null, last = 0;
+
+  function resize(){
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    w = window.innerWidth; h = window.innerHeight;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.max(28, Math.min(80, Math.round((w * h) / 22000)));
+    flakes = Array.from({ length: count }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: 0.8 + Math.random() * 1.9,
+      speed: 14 + Math.random() * 26,          // px/s, queda lenta
+      sway: 6 + Math.random() * 14,            // amplitude do balanço
+      phase: Math.random() * Math.PI * 2,
+      alpha: 0.35 + Math.random() * 0.5,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+    }));
+  }
+
+  function frame(t){
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(0.05, last ? (t - last) / 1000 : 0.016);
+    last = t;
+    ctx.clearRect(0, 0, w, h);
+    for (const f of flakes){
+      f.y += f.speed * dt;
+      f.phase += dt * 0.7;
+      if (f.y > h + 4){ f.y = -4; f.x = Math.random() * w; }
+      const x = f.x + Math.sin(f.phase) * f.sway * 0.35;
+      const twinkle = 0.75 + 0.25 * Math.sin(f.phase * 2.3);
+      ctx.beginPath();
+      ctx.arc(x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${f.color},${(f.alpha * twinkle).toFixed(3)})`;
+      ctx.shadowColor = "rgba(255,205,110,.55)";
+      ctx.shadowBlur = f.r > 2 ? 7 : 3;
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+  }
+
+  function start(){ if (raf === null){ last = 0; raf = requestAnimationFrame(frame); } }
+  function stop(){ if (raf !== null){ cancelAnimationFrame(raf); raf = null; } }
+
+  resize();
+  start();
+  let resizeTimer;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resize, 180);
+  }, { passive: true });
+  document.addEventListener("visibilitychange", () => {
+    document.hidden ? stop() : start();
+  });
 })();
