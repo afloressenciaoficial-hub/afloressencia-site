@@ -215,3 +215,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
 @media (max-width:700px){
   .hero-logo{width:min(340px,84vw,42vh);width:min(340px,84vw,42svh)}
 }
+
+/* Encomenda direta pelo site (FormSubmit) */
+.order-success{margin:1.2rem 0;padding:1rem 1.2rem;border:1px solid var(--gold);border-radius:20px;background:var(--bg-soft);color:var(--ink);text-align:center;font-size:1.05rem}
+#orderSubmit[disabled]{opacity:.65;cursor:wait}
+#orderFallback{margin-top:1rem}

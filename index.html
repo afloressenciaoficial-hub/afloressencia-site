@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261213-1555">
+<link rel="stylesheet" href="styles.css?v=20261213-1615">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/favicon.png">
 </head>
@@ -114,7 +114,7 @@
     <h2>Simples, em três passos</h2>
     <ol class="steps-list">
       <li><span class="step-num">1</span><h3>Escolha as peças</h3><p>Adicione à sua seleção as peças e quantidades que deseja.</p></li>
-      <li><span class="step-num">2</span><h3>Envie a encomenda</h3><p>Preencha o seu nome e toque em enviar — o seu e-mail abre já preenchido, é só confirmar o envio.</p></li>
+      <li><span class="step-num">2</span><h3>Envie a encomenda</h3><p>Preencha os seus dados e toque em enviar — a encomenda segue direto pelo site, sem abrir a aplicação de e-mail.</p></li>
       <li><span class="step-num">3</span><h3>Confirmamos consigo</h3><p>Respondemos a confirmar disponibilidade, pagamento e entrega ou levantamento no Porto.</p></li>
     </ol>
   </section>
@@ -160,12 +160,16 @@
     <h3 id="cartTitle">A sua seleção</h3>
     <div id="cartItems"></div>
     <p id="cartEmpty" class="muted">A sua seleção está vazia. Escolha uma peça da coleção para começar.</p>
+    <p id="orderSuccess" class="order-success" role="status" hidden>Encomenda enviada! Vamos confirmar consigo em breve.</p>
     <div id="cartFooter" hidden>
       <p class="total-row"><span>Total</span><strong id="cartTotal">0 €</strong></p>
       <p class="note">Portes e pagamento combinados após confirmação.</p>
       <form id="orderForm" novalidate>
         <label>Nome *
           <input id="fName" name="name" type="text" autocomplete="name" required placeholder="O seu nome">
+        </label>
+        <label>E-mail *
+          <input id="fEmail" name="email" type="email" autocomplete="email" required placeholder="o.seu@email.com">
         </label>
         <label>Telefone (opcional)
           <input id="fPhone" name="phone" type="tel" autocomplete="tel" placeholder="+351 …">
@@ -181,8 +185,12 @@
           <textarea id="fMessage" name="message" rows="2" placeholder="Alguma nota sobre a encomenda…"></textarea>
         </label>
         <p id="formError" class="error" role="alert" hidden></p>
-        <button class="btn btn-gold btn-block" type="submit">Enviar encomenda por e-mail</button>
-        <p class="note">Ao tocar, abre a sua aplicação de e-mail com a encomenda já preenchida. É só tocar em enviar.</p>
+        <div id="orderFallback" hidden>
+          <p class="note">Não foi possível enviar direto pelo site. Pode tentar outra vez ou usar o seu e-mail:</p>
+          <a id="orderMailto" class="btn btn-block" href="#">Enviar pelo meu e-mail</a>
+        </div>
+        <button id="orderSubmit" class="btn btn-gold btn-block" type="submit">Enviar encomenda</button>
+        <p class="note">A encomenda é enviada direto pelo site, sem abrir a aplicação de e-mail.</p>
       </form>
     </div>
   </div>
@@ -190,6 +198,6 @@
 
 <div id="toast" class="toast" role="status" hidden></div>
 
-<script src="app.js?v=20261213-1555"></script>
+<script src="app.js?v=20261213-1615"></script>
 </body>
 </html>

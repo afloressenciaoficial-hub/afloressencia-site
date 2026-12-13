@@ -1,7 +1,8 @@
 "use strict";
-/* A Floressência — catálogo e encomenda por e-mail (sem servidor).
+/* A Floressência — catálogo e encomenda direta pelo site (FormSubmit).
    Para atualizar preços/stock: edite a lista PRODUCTS abaixo e faça commit. */
 const ORDER_EMAIL = "a.floressencia.oficial@gmail.com";
+const ORDER_ENDPOINT = "https://formsubmit.co/ajax/" + ORDER_EMAIL;
 
 const PRODUCTS = [
   { id:"bandeja-terra-nova", name:"Bandeja Terra Nova", size:"18 × 9,6 cm", price:35, stock:1, cat:"terra-nova bandejas",
@@ -167,17 +168,32 @@ function closeOverlays(){
 }
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeOverlays(); });
 $("#cartBtn").addEventListener("click", () => {
+  if (cart.size > 0) $("#orderSuccess").hidden = true;
   renderCart(); $("#cart").hidden = false; document.body.style.overflow = "hidden";
 });
 
-/* ---------- Encomenda por e-mail ---------- */
-$("#orderForm").addEventListener("submit", (e) => {
+/* ---------- Encomenda direta pelo site (FormSubmit AJAX) ---------- */
+$("#orderForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const name = $("#fName").value.trim();
+  const email = $("#fEmail").value.trim();
+  const phone = $("#fPhone").value.trim();
   const err = $("#formError");
-  if (!name) { err.textContent = "Indique o seu nome para podermos confirmar a encomenda."; err.hidden = false; $("#fName").focus(); return; }
-  if (cart.size === 0) { err.textContent = "A sua seleção está vazia."; err.hidden = false; return; }
+  const fallback = $("#orderFallback");
+  const success = $("#orderSuccess");
+  const submit = $("#orderSubmit");
+  const fail = (text, focus) => {
+    err.textContent = text; err.hidden = false;
+    if (focus) $(focus).focus();
+  };
+  if (!name) return fail("Indique o seu nome para podermos confirmar a encomenda.", "#fName");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    return fail("Indique um e-mail válido para podermos responder-lhe.", "#fEmail");
+  if (cart.size === 0) return fail("A sua seleção está vazia.");
   err.hidden = true;
+  fallback.hidden = true;
+  success.hidden = true;
+
   const lines = ["Olá, A Floressência!", "", "Gostaria de encomendar:", ""];
   cart.forEach((qty, id) => {
     const p = byId(id);
@@ -185,20 +201,56 @@ $("#orderForm").addEventListener("submit", (e) => {
   });
   lines.push("", "Total: " + eur(cartTotal().total),
     "(Portes e pagamento a combinar na confirmação.)", "",
-    "Nome: " + name);
-  const phone = $("#fPhone").value.trim();
+    "Nome: " + name,
+    "E-mail: " + email);
   if (phone) lines.push("Telefone: " + phone);
   lines.push("Entrega: " + $("#fDelivery").value);
   const msg = $("#fMessage").value.trim();
   if (msg) lines.push("Mensagem: " + msg);
   lines.push("", "Obrigado/a!");
-  const subject = "Encomenda A Floressência — " + name;
-  window.location.href = "mailto:" + ORDER_EMAIL +
-    "?subject=" + encodeURIComponent(subject) +
-    "&body=" + encodeURIComponent(lines.join("\n"));
-  toast("A abrir o seu e-mail com a encomenda preenchida…");
-});
+  const message = lines.join("\n");
 
+  // Fallback mailto, só mostrado se o envio direto falhar.
+  $("#orderMailto").href = "mailto:" + ORDER_EMAIL +
+    "?subject=" + encodeURIComponent("Nova encomenda — A Floressência") +
+    "&body=" + encodeURIComponent(message);
+
+  const payload = {
+    name,
+    email,
+    _replyto: email,
+    message,
+    _subject: "Nova encomenda — A Floressência",
+    _template: "table",
+    _captcha: "false",
+  };
+  if (phone) payload.phone = phone;
+
+  const originalLabel = submit.textContent;
+  submit.disabled = true;
+  submit.textContent = "A enviar...";
+  try {
+    const res = await fetch(ORDER_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !(data.success === true || data.success === "true"))
+      throw new Error(data.message || ("HTTP " + res.status));
+    cart.clear();
+    e.target.reset();
+    renderCart();
+    success.hidden = false;
+    toast("Encomenda enviada! Vamos confirmar consigo em breve.");
+  } catch (_) {
+    fail("Não foi possível enviar a encomenda agora. Tente outra vez ou use o botão abaixo.");
+    fallback.hidden = false;
+  } finally {
+    submit.disabled = false;
+    submit.textContent = originalLabel;
+  }
+});
 let toastTimer;
 function toast(text){
   const t = $("#toast");
