@@ -18,10 +18,10 @@ export const CATALOG = [
   { id: "bandeja-organica-folha-dourada", name: "Bandeja Orgânica Folha Dourada", size: "29 × 18 × 2 cm", priceCents: 4000, stock: 2 },
   { id: "carrossel", name: "Carrossel", size: "10 × 4 × 11 cm", priceCents: 2500, stock: 2 },
   { id: "prato-ondulado", name: "Prato Ondulado", size: "4 × 13 cm", priceCents: 2000, stock: 2 },
-  { id: "vaso-borda-ondulada", name: "Vaso de Borda Ondulada", size: "5,6 × 8,4 cm", priceCents: 1500, stock: 2 },
+  { id: "vaso-borda-ondulada", name: "Vaso de Borda Ondulada", size: "5,6 × 8,4 cm", priceCents: 1500, stock: 1 },
   { id: "potiche-canelado-bandeja", name: "Potiche Canelado com Bandeja", size: "Potiche 18 × 4 cm · Bandeja 4 × 8,2 cm", priceCents: 2500, stock: 2 },
   { id: "tigela-canelada", name: "Tigela Canelada", size: "5,5 × 14,2 cm", priceCents: 2500, stock: 2 },
-  { id: "prato-marmorizado", name: "Prato Marmorizado", size: "20,8 × 21,3 cm", priceCents: 3500, stock: 2 },
+  { id: "prato-marmorizado", name: "Prato Marmorizado", size: "20,8 × 21,3 cm", priceCents: 3500, stock: 1 },
   { id: "porta-objetos-nichos", name: "Porta-objetos de Nichos", size: "10 × 14,5 cm", priceCents: 1500, stock: 2 },
   { id: "tigela-lisa", name: "Tigela Lisa", size: "13 × 4 cm", priceCents: 1500, stock: 2 },
 ];
